@@ -1,4 +1,5 @@
 // Carte Leaflet, toujours centrée sur le joueur.
+import { iconFor } from './icons.js';
 import { RetroLayer } from './retro-layer.js';
 
 const { L } = window;
@@ -56,8 +57,23 @@ export function createMap(element, start) {
     plain.on('tileerror', callback);
   };
 
+  const markers = new Map();
+
   return {
     onTileError,
+
+    addNetwork(network, grade, label, onSelect) {
+      const marker = L.marker(network.position, { icon: iconFor(grade), alt: label }).addTo(map);
+      marker.on('click', onSelect);
+      marker.on('keypress', ({ originalEvent }) => {
+        if (originalEvent.key === 'Enter') onSelect();
+      });
+      markers.set(network.id, marker);
+    },
+
+    setNear(network, near) {
+      markers.get(network.id)?.getElement()?.classList.toggle('far', !near);
+    },
 
     jumpTo(position) {
       map.setView(position, map.getZoom(), { animate: false });

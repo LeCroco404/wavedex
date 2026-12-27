@@ -1,7 +1,10 @@
 // Démarrage et boucle de jeu.
+import { closeCard, displayName, openCard } from './card.js';
 import { createMap } from './map.js';
 import { createGps, createSimulator, distance } from './geo.js';
 import { createPlayer } from './player.js';
+import { createRadar } from './radar.js';
+import { GRADES, diagnose } from './security.js';
 
 const DEMO_START = [48.8462, 2.3372]; // un jardin public à Paris
 const TELEPORT_METERS = 250; // au-delà, on saute au lieu de glisser
@@ -12,6 +15,16 @@ const $ = (id) => document.getElementById(id);
 
 const map = createMap($('map'), DEMO_START);
 const player = createPlayer($('sprite'));
+const radar = createRadar({
+  onReveal(network, total) {
+    const { grade } = diagnose(network);
+    const label = `${displayName(network)} : ${GRADES[grade].label}`;
+    map.addNetwork(network, grade, label, () => openCard(network));
+    $('count').textContent = `${total} réseau${total > 1 ? 'x fictifs' : ' fictif'}`;
+    $('count').hidden = false;
+  },
+  onRange: map.setNear,
+});
 
 let source = null;
 let target = null; // dernière position connue
@@ -36,6 +49,7 @@ function showPlaying(simulated) {
 }
 
 function stop() {
+  closeCard();
   source?.stop();
   source = null;
   target = null;
@@ -44,6 +58,7 @@ function stop() {
 function setTarget(position) {
   if (!target || distance(target, position) > TELEPORT_METERS) map.jumpTo(position);
   target = position;
+  radar.moveTo(position).catch(() => setStatus('Réseaux indisponibles'));
 }
 
 function startGps() {

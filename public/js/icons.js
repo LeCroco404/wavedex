@@ -1,0 +1,59 @@
+// Petites box WiFi en pixel art. La couleur ET le symbole donnent la note,
+// pour rester lisible sans distinguer les couleurs.
+const COLORS = { red: '#e5484d', orange: '#f0882e', green: '#2fa84f', gray: '#8f8ca6' };
+const SHADES = { red: '#b02f3a', orange: '#bd6019', green: '#1f7d3b', gray: '#6b6885' };
+
+const BOX = [
+  '..kk........kk..',
+  '..kw........wk..',
+  '..kw........wk..',
+  '..kw........wk..',
+  '.kkkkkkkkkkkkkk.',
+  'kccccccccccccccK',
+  'kccccccccccccccK',
+  'kccccccccccccccK',
+  'kccccccccccccccK',
+  'kccccccccccccccK',
+  'kccccccccccccccK',
+  'kccccccccccccccK',
+  'kddddddddddddddK',
+  '.kkkkkkkkkkkkkk.',
+  '..kk........kk..',
+];
+
+const SYMBOLS = {
+  red: ['..ww..', '..ww..', '..ww..', '......', '..ww..'],
+  orange: ['......', '.w...w', 'w.w.w.', '...w..', '......'],
+  green: ['.....w', '....ww', 'w..ww.', 'wwww..', '.ww...'],
+  gray: ['.www..', '...ww.', '..ww..', '......', '..ww..'],
+};
+
+const SIZE = 24; // marge transparente : zone tactile de 48 px
+const LEFT = 4;
+const TOP = 5;
+
+function draw(grade) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext('2d');
+  const palette = { k: '#1d1b33', K: '#1d1b33', w: '#fff8e6', c: COLORS[grade], d: SHADES[grade] };
+  const stamp = (rows, left, top) => rows.forEach((row, y) => [...row].forEach((letter, x) => {
+    if (letter === '.') return;
+    ctx.fillStyle = palette[letter];
+    ctx.fillRect(left + x, top + y, 1, 1);
+  }));
+  stamp(BOX, LEFT, TOP);
+  stamp(SYMBOLS[grade], LEFT + 5, TOP + 6);
+  return canvas.toDataURL();
+}
+
+const cache = {};
+export function iconFor(grade) {
+  cache[grade] ??= window.L.icon({
+    iconUrl: draw(grade),
+    iconSize: [SIZE * 2, SIZE * 2],
+    iconAnchor: [SIZE, (TOP + BOX.length) * 2],
+    className: 'network',
+  });
+  return cache[grade];
+}
