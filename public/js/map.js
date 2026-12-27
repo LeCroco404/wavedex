@@ -1,0 +1,101 @@
+// Carte Leaflet, toujours centrée sur le joueur.
+import { RetroLayer } from './retro-layer.js';
+
+const { L } = window;
+
+const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const START_ZOOM = 19;
+const OPTIONS = {
+  minZoom: 16,
+  maxNativeZoom: 19, // limite d'OpenStreetMap ; au-delà, on agrandit
+  maxZoom: 21,
+  crossOrigin: 'anonymous',
+  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+};
+
+export function createMap(element, start) {
+  const map = L.map(element, {
+    center: start,
+    zoom: START_ZOOM,
+    minZoom: OPTIONS.minZoom,
+    maxZoom: OPTIONS.maxZoom,
+    zoomControl: false,
+    // Le joueur reste au centre : c'est lui qui bouge, pas la carte.
+    dragging: false,
+    touchZoom: false,
+    scrollWheelZoom: false,
+    doubleClickZoom: false,
+    boxZoom: false,
+    keyboard: false,
+    zoomAnimation: false,
+    fadeAnimation: false,
+  });
+  map.attributionControl.setPrefix(false);
+
+  const retro = new RetroLayer(TILE_URL, OPTIONS).addTo(map);
+  const plain = L.tileLayer(TILE_URL, OPTIONS);
+
+  // Leaflet ne déplace la carte que par pixels entiers. La caméra garde la
+  // position exacte et le reste est appliqué en CSS, sinon les diagonales
+  // avancent en escalier.
+  let camera = null;
+
+  function applyCamera() {
+    const zoom = map.getZoom();
+    const gap = camera.subtract(map.project(map.getCenter(), zoom));
+    const whole = gap.round();
+    if (whole.x || whole.y) map.panBy(whole, { animate: false });
+    const rest = camera.subtract(map.project(map.getCenter(), zoom));
+    const dpr = window.devicePixelRatio || 1;
+    const snap = (value) => Math.round(-value * dpr) / dpr;
+    element.style.transform = `translate(${snap(rest.x)}px, ${snap(rest.y)}px)`;
+  }
+
+  const onTileError = (callback) => {
+    retro.on('tileerror', callback);
+    plain.on('tileerror', callback);
+  };
+
+  return {
+    onTileError,
+
+    jumpTo(position) {
+      map.setView(position, map.getZoom(), { animate: false });
+      camera = map.project(position, map.getZoom());
+      applyCamera();
+    },
+
+    // Rapproche la vue de la cible. Renvoie le déplacement en pixels.
+    stepTowards(position, ratio) {
+      const target = map.project(position, map.getZoom());
+      camera ??= target;
+      const delta = target.subtract(camera);
+      const close = Math.hypot(delta.x, delta.y) < 0.5;
+      const move = close ? L.point(0, 0) : delta.multiplyBy(ratio);
+      camera = close ? target : camera.add(move);
+      applyCamera();
+      return move;
+    },
+
+    zoomBy(amount) {
+      const before = map.getZoom();
+      const exact = camera && map.unproject(camera, before);
+      map.setZoom(before + amount, { animate: false });
+      const zoom = map.getZoom();
+      if (exact) {
+        camera = map.project(exact, zoom);
+        applyCamera();
+      }
+      // Au-delà du zoom 19, Leaflet réutilise les tuiles : il faut les repeindre.
+      if (Math.max(before, zoom) > OPTIONS.maxNativeZoom && map.hasLayer(retro)) retro.redraw();
+      return { zoom, atMin: zoom <= OPTIONS.minZoom, atMax: zoom >= OPTIONS.maxZoom };
+    },
+
+    toggleStyle() {
+      const showPlain = map.hasLayer(retro);
+      map.removeLayer(showPlain ? retro : plain);
+      map.addLayer(showPlain ? plain : retro);
+      return showPlain;
+    },
+  };
+}

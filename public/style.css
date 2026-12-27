@@ -1,0 +1,159 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("vendor/fonts/pixelify-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 600;
+  font-display: swap;
+  src: url("vendor/fonts/pixelify-sans-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --ink: #1d1b33;
+  --panel: #2b2950;
+  --cream: #f6ecd2;
+  --teal: #2fb3a6;
+  --amber: #ffc94d;
+  --gap: 12px;
+  --top: max(var(--gap), env(safe-area-inset-top));
+  --right: max(var(--gap), env(safe-area-inset-right));
+  --bottom: max(var(--gap), env(safe-area-inset-bottom));
+  --left: max(var(--gap), env(safe-area-inset-left));
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--cream);
+  font: 400 18px/1.35 "Pixelify Sans", ui-monospace, monospace;
+  -webkit-text-size-adjust: 100%;
+}
+h1, h2, p { margin: 0; }
+h1, h2 { font-weight: 600; }
+
+/* Cadre pixel commun : contour net, sans arrondi ni flou */
+.box {
+  background: var(--panel);
+  border: 3px solid var(--cream);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+
+/* --- Carte --- */
+#map { position: fixed; inset: -2px; /* marge pour le décalage de la caméra */ background: #d9cda4; font: inherit; }
+#map canvas.leaflet-tile { image-rendering: pixelated; }
+#map .leaflet-control-attribution {
+  margin: 0 var(--right) env(safe-area-inset-bottom) 0;
+  padding: 2px 6px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 13px;
+}
+#map .leaflet-control-attribution a { color: var(--amber); }
+
+/* --- Joueur --- */
+#player {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  --scale: 2;
+  width: calc(16px * var(--scale));
+  height: calc(16px * var(--scale));
+  margin: calc(-14px * var(--scale)) 0 0 calc(-8px * var(--scale)); /* les pieds sont sur la position */
+  z-index: 500;
+  pointer-events: none;
+}
+#sprite { position: relative; width: 100%; height: 100%; image-rendering: pixelated; }
+#pulse {
+  position: absolute;
+  left: calc(2px * var(--scale));
+  bottom: 0;
+  width: calc(12px * var(--scale));
+  height: calc(4px * var(--scale));
+  border: calc(1px * var(--scale)) solid var(--teal);
+  background: rgb(47 179 166 / .35);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: .15; } }
+
+#scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  pointer-events: none;
+  background: repeating-linear-gradient(rgb(29 27 51 / .1) 0 1px, transparent 1px 3px);
+}
+
+/* --- Interface --- */
+#hud, #tools, #dpad, #menu { position: fixed; z-index: 1000; }
+
+#hud { top: var(--top); left: var(--left); padding: 6px 12px 8px; }
+#hud h1 { font-size: 24px; line-height: 1.1; color: var(--amber); }
+#status { font-size: 16px; }
+
+button {
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+#tools { top: var(--top); right: var(--right); display: grid; gap: 12px; justify-items: end; }
+#tools button { min-width: 48px; height: 48px; padding: 0 8px; }
+#tools button:active, #dpad button:active { background: var(--teal); color: var(--ink); }
+
+#dpad {
+  left: var(--left);
+  bottom: calc(var(--bottom) + 28px);
+  display: grid;
+  grid-template: repeat(3, 52px) / repeat(3, 52px);
+  gap: 4px;
+}
+#dpad button { padding: 0; touch-action: none; }
+#dpad [data-dir="up"] { grid-area: 1 / 2; }
+#dpad [data-dir="left"] { grid-area: 2 / 1; }
+#dpad [data-dir="right"] { grid-area: 2 / 3; }
+#dpad [data-dir="down"] { grid-area: 3 / 2; }
+
+#menu {
+  left: 50%;
+  bottom: calc(var(--bottom) + 28px);
+  width: min(440px, calc(100% - 30px));
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  transform: translateX(-50%);
+  padding: 16px;
+}
+#menu h2 { font-size: 22px; line-height: 1.2; }
+#menu p { margin: 6px 0 14px; }
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 3px solid var(--ink);
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 600;
+  text-align: left;
+}
+.choice + .choice { background: var(--cream); }
+.choice:active { background: var(--teal); }
+
+@media (prefers-reduced-motion: reduce) {
+  #pulse { animation: none; }
+}
+button:disabled { opacity: .45; cursor: default; }
