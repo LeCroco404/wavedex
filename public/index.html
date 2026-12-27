@@ -29,6 +29,7 @@
     <button id="zoom-in" class="box" aria-label="Zoomer">+</button>
     <button id="zoom-out" class="box" aria-label="Dézoomer">−</button>
     <button id="style-toggle" class="box" aria-pressed="false">Plan</button>
+    <button id="menu-open" class="box">Menu</button>
     <button id="dex-open" class="box">Dex <span id="dex-count">0</span></button>
   </nav>
 
@@ -65,9 +66,21 @@
 
   <main id="menu" class="box">
     <h2>Pars à la chasse aux ondes</h2>
-    <p id="menu-text">WaveDex n’enregistre pas ta position. OpenStreetMap voit seulement la zone de carte affichée.</p>
+    <p id="menu-text">Sans code d’accès, tous les réseaux sont fictifs. OpenStreetMap voit seulement la zone de carte affichée.</p>
     <button id="start-gps" class="choice">Jouer avec le GPS</button>
     <button id="start-sim" class="choice">Essayer en simulation</button>
+    <details id="access">
+      <summary>Code d’accès personnel</summary>
+      <form id="access-form">
+        <label for="access-code">Il remplace les réseaux fictifs par ceux de WiGLE en mode GPS.</label>
+        <input id="access-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="choice">Enregistrer</button>
+      </form>
+      <div id="access-active" hidden>
+        <p>Les vrais réseaux sont activés en mode GPS.</p>
+        <button id="access-forget" class="choice">Oublier le code et les zones téléchargées</button>
+      </div>
+    </details>
   </main>
 
   <script src="vendor/leaflet/leaflet.js"></script>

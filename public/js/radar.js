@@ -1,14 +1,14 @@
-// Révèle les réseaux proches du joueur.
-import { loadCell } from './api.js';
+// Révèle les réseaux proches du joueur. Un radar dure le temps d'une partie.
 import { cellsAround } from './cells.js';
 import { distance } from './geo.js';
 
 export const RANGE_METERS = 40;
 
-export function createRadar({ onReveal, onRange }) {
+export function createRadar({ loadCell, onReveal, onRange, onProblem }) {
   const cells = new Map(); // case -> réseaux
   const revealed = new Map(); // id -> { network, near }
   let position = null;
+  let stopped = false;
 
   function refresh() {
     for (const networks of cells.values()) {
@@ -31,9 +31,16 @@ export function createRadar({ onReveal, onRange }) {
 
     async moveTo(next) {
       position = next;
+      refresh(); // les cases déjà chargées n'attendent pas les autres
       const missing = cellsAround(next, RANGE_METERS).filter((id) => !cells.has(id));
-      await Promise.all(missing.map(async (id) => cells.set(id, await loadCell(id))));
+      if (!missing.length) return onProblem(null);
+      const results = await Promise.allSettled(missing.map(loadCell));
+      if (stopped) return;
+      results.forEach(({ value }, i) => { if (value) cells.set(missing[i], value); });
       refresh();
+      onProblem(results.find(({ reason }) => reason)?.reason.message ?? null);
     },
+
+    stop() { stopped = true; },
   };
 }

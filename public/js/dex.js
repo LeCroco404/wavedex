@@ -53,7 +53,7 @@ export function createDex(collection, { onSelect, onClear }) {
         const text = make('span', 'entry-text');
         text.append(
           make('span', 'entry-name', displayName(capture)),
-          make('span', 'entry-facts', `${protocol}, ${capture.vendor ?? 'fabricant inconnu'}`),
+          make('span', 'entry-facts', `${capture.demo ? 'Fictif, ' : ''}${protocol}, ${capture.vendor ?? 'fabricant inconnu'}`),
         );
         button.append(image, text, make('span', 'entry-number', `N°${String(capture.number).padStart(3, '0')}`));
         button.addEventListener('click', () => onSelect(capture));

@@ -75,6 +75,17 @@ export function createMap(element, start) {
       markers.get(network.id)?.marker.getElement()?.classList.toggle('far', !near);
     },
 
+    clearNetworks() {
+      for (const { marker } of markers.values()) marker.remove();
+      markers.clear();
+    },
+
+    creditWigle(active) {
+      const credit = '<a href="https://wigle.net">WiGLE</a>';
+      map.attributionControl.removeAttribution(credit);
+      if (active) map.attributionControl.addAttribution(credit);
+    },
+
     setCaptured(id, captured) {
       const entry = markers.get(id);
       if (!entry) return;

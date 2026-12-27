@@ -1,4 +1,6 @@
 // Démarrage et boucle de jeu.
+import { forgetCode, getCode, saveCode } from './access.js';
+import { CACHE_DAYS, createDemoSource, createLiveSource } from './api.js';
 import { closeCard, displayName, openCard, refreshCard } from './card.js';
 import { createCollection } from './collection.js';
 import { createDex } from './dex.js';
@@ -7,9 +9,9 @@ import { createGps, createSimulator, distance } from './geo.js';
 import { createPlayer } from './player.js';
 import { createRadar } from './radar.js';
 import { GRADES, diagnose } from './security.js';
-import { store } from './store.js';
+import { cells, store } from './store.js';
 
-const DEMO_START = [48.8462, 2.3372]; // un jardin public à Paris
+const DEMO_START = [48.8555, 2.3636]; // un carrefour à Paris, près d'un parc
 const TELEPORT_METERS = 250; // au-delà, on saute au lieu de glisser
 const MAX_ACCURACY = 100; // position trop floue : ignorée
 const PLAYER_SCALE = { 20: 3, 21: 4 }; // 2 aux autres zooms
@@ -47,7 +49,7 @@ function captureAction(network) {
         : `Capturé le ${DAY.format(new Date(capture.capturedAt))}`,
     };
   }
-  if (!radar.isNear(network.id)) return { label: 'Capturer', note: 'Trop loin : rapproche-toi à moins de 40 m.' };
+  if (!radar?.isNear(network.id)) return { label: 'Capturer', note: 'Trop loin : rapproche-toi à moins de 40 m.' };
   return {
     label: 'Capturer',
     async run() {
@@ -87,7 +89,19 @@ function releaseAction(capture) {
   };
 }
 
-const radar = createRadar({
+let radar = null;
+let hud = { total: 0, live: false, problem: null };
+
+function renderCount() {
+  const { total, live, problem } = hud;
+  const plural = total > 1;
+  const count = `${total} réseau${plural ? 'x' : ''}${live ? '' : ` fictif${plural ? 's' : ''}`}`;
+  const text = problem ?? count;
+  if ($('count').textContent !== text) $('count').textContent = text;
+  $('count').hidden = false;
+}
+
+const radarEvents = {
   onReveal(network, total) {
     const { grade } = diagnose(network);
     const label = `${displayName(network)} : ${GRADES[grade].label}`;
@@ -97,14 +111,27 @@ const radar = createRadar({
       captured: collection.has(network.id),
       onSelect: () => openCard(network, captureAction),
     });
-    $('count').textContent = `${total} réseau${total > 1 ? 'x fictifs' : ' fictif'}`;
-    $('count').hidden = false;
+    hud.total = total;
+    renderCount();
   },
   onRange(network, near) {
     map.setNear(network, near);
     refreshCard();
   },
-});
+  onProblem(problem) {
+    hud.problem = problem;
+    renderCount();
+  },
+};
+
+function startRadar(code) {
+  const { loadCell } = code ? createLiveSource({ code, cells }) : createDemoSource();
+  hud = { total: 0, live: Boolean(code), problem: null };
+  map.clearNetworks();
+  map.creditWigle(hud.live);
+  radar = createRadar({ loadCell, ...radarEvents });
+  renderCount();
+}
 
 let source = null;
 let target = null; // dernière position connue
@@ -131,6 +158,7 @@ function showPlaying(simulated) {
 function stop() {
   closeCard();
   source?.stop();
+  radar?.stop();
   source = null;
   target = null;
 }
@@ -138,13 +166,14 @@ function stop() {
 function setTarget(position) {
   if (!target || distance(target, position) > TELEPORT_METERS) map.jumpTo(position);
   target = position;
-  radar.moveTo(position).catch(() => setStatus('Réseaux indisponibles'));
+  radar.moveTo(position);
 }
 
 function startGps() {
   stop();
   setStatus('Recherche GPS…');
   showPlaying(false);
+  startRadar(getCode());
   source = createGps();
   source.start({
     onPosition(position, accuracy) {
@@ -170,6 +199,7 @@ function startSimulation() {
   stop();
   setStatus('Simulation');
   showPlaying(true);
+  startRadar(null); // la simulation n'utilise jamais les vraies données
   source = createSimulator(DEMO_START, $('dpad'));
   source.start({ onPosition: setTarget });
 }
@@ -195,6 +225,34 @@ function zoom(amount) {
   $('zoom-out').disabled = atMin;
 }
 
+function renderAccess() {
+  const active = Boolean(getCode());
+  $('access-form').hidden = active;
+  $('access-active').hidden = !active;
+}
+
+$('access-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const code = $('access-code').value.trim();
+  if (!code) return;
+  saveCode(code);
+  $('access-code').value = '';
+  renderAccess();
+});
+$('access-forget').addEventListener('click', async () => {
+  forgetCode();
+  renderAccess();
+  await cells.clear().catch(() => {});
+});
+renderAccess();
+
+$('menu-open').addEventListener('click', () => {
+  stop();
+  setStatus('En pause');
+  $('tools').hidden = true;
+  $('dpad').hidden = true;
+  $('menu').hidden = false;
+});
 $('start-gps').addEventListener('click', startGps);
 $('start-sim').addEventListener('click', startSimulation);
 $('zoom-in').addEventListener('click', () => zoom(1));
@@ -220,3 +278,8 @@ collection.load().then(() => {
   dex.refresh();
   refreshCard();
 }).catch(() => setStatus('Collection illisible'));
+
+// Efface les zones trop anciennes, qui contiennent aussi des lieux visités.
+cells.all().then((saved) => Promise.all(saved
+  .filter(({ fetchedAt }) => Date.now() - fetchedAt > CACHE_DAYS * 86_400_000)
+  .map(({ id }) => cells.remove(id)))).catch(() => {});
