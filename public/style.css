@@ -101,7 +101,7 @@ h1, #menu h2, #dex h2 { font: 600 24px/1.2 "Pixelify Sans", ui-monospace, monosp
 
 #hud { top: var(--top); left: var(--left); padding: 6px 12px 8px; }
 #hud h1 { color: var(--amber); }
-#status, #count { font-size: 20px; }
+#status, #count, #hint { font-size: 20px; }
 
 button {
   color: var(--cream);

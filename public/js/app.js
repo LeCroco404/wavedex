@@ -5,9 +5,9 @@ import { closeCard, displayName, openCard, refreshCard } from './card.js';
 import { createCollection } from './collection.js';
 import { createDex } from './dex.js';
 import { createMap } from './map.js';
-import { createGps, createSimulator, distance } from './geo.js';
+import { createGps, createSimulator, distance, windTo } from './geo.js';
 import { createPlayer } from './player.js';
-import { createRadar } from './radar.js';
+import { RANGE_METERS, createRadar } from './radar.js';
 import { GRADES, diagnose } from './security.js';
 import { cells, store } from './store.js';
 
@@ -90,7 +90,7 @@ function releaseAction(capture) {
 }
 
 let radar = null;
-let hud = { total: 0, live: false, problem: null };
+let hud = { total: 0, live: false, problem: null, hint: '' };
 
 function renderCount() {
   const { total, live, problem } = hud;
@@ -99,6 +99,8 @@ function renderCount() {
   const text = problem ?? count;
   if ($('count').textContent !== text) $('count').textContent = text;
   $('count').hidden = false;
+  if ($('hint').textContent !== hud.hint) $('hint').textContent = hud.hint;
+  $('hint').hidden = !hud.hint || Boolean(problem);
 }
 
 const radarEvents = {
@@ -118,7 +120,18 @@ const radarEvents = {
     map.setNear(network, near);
     refreshCard();
   },
+  // Rien à portée : on indique où aller, ou que la zone est vide.
+  onNearest(nearest, position) {
+    if (!nearest) hud.hint = hud.loaded ? 'Aucun réseau connu ici' : 'Recherche…';
+    else if (nearest.meters <= RANGE_METERS) hud.hint = '';
+    else hud.hint = `À ${Math.round(nearest.meters / 10) * 10} m, ${windTo(position, nearest.position)}`;
+    renderCount();
+  },
   onProblem(problem) {
+    if (!hud.loaded) {
+      hud.loaded = true;
+      if (hud.hint === 'Recherche…') hud.hint = 'Aucun réseau connu ici';
+    }
     hud.problem = problem;
     renderCount();
   },
@@ -126,7 +139,7 @@ const radarEvents = {
 
 function startRadar(code) {
   const { loadCell } = code ? createLiveSource({ code, cells }) : createDemoSource();
-  hud = { total: 0, live: Boolean(code), problem: null };
+  hud = { total: 0, live: Boolean(code), problem: null, hint: '', loaded: false };
   map.clearNetworks();
   map.creditWigle(hud.live);
   radar = createRadar({ loadCell, ...radarEvents });

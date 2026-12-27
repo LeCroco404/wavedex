@@ -15,6 +15,14 @@ export function distance([lat1, lng1], [lat2, lng2]) {
   return Math.hypot(x, lat2 - lat1) * METERS_PER_DEGREE;
 }
 
+const WINDS = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
+
+export function windTo([lat1, lng1], [lat2, lng2]) {
+  const east = (lng2 - lng1) * Math.cos((lat1 * Math.PI) / 180);
+  const turn = Math.atan2(east, lat2 - lat1) / (2 * Math.PI);
+  return WINDS[(Math.round(turn * 8) + 8) % 8];
+}
+
 export function createGps() {
   let watchId = null;
   return {
