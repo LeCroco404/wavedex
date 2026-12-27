@@ -258,9 +258,9 @@ button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 }
 button:disabled { opacity: .45; cursor: default; }
 
-#access { margin-top: 14px; }
-#access summary { min-height: 32px; cursor: pointer; color: var(--amber); }
-#access summary:focus-visible { outline: 3px solid var(--amber); }
+#menu details { margin-top: 14px; }
+#menu summary { min-height: 32px; cursor: pointer; color: var(--amber); }
+#menu summary:focus-visible { outline: 3px solid var(--amber); }
 #access label { display: block; margin: 4px 0 8px; }
 #access input {
   width: 100%;

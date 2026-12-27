@@ -4,9 +4,10 @@ import { distance } from './geo.js';
 
 export const RANGE_METERS = 40;
 
-export function createRadar({ loadCell, onReveal, onRange, onProblem, onNearest }) {
+export function createRadar({ loadCell, onReveal, onRange, onSpot, onProblem, onNearest }) {
   const cells = new Map(); // case -> réseaux
   const revealed = new Map(); // id -> { network, near }
+  const spotted = new Set(); // réseaux déjà montrés en silhouette
   let position = null;
   let stopped = false;
 
@@ -24,6 +25,9 @@ export function createRadar({ loadCell, onReveal, onRange, onProblem, onNearest 
         } else if (known && known.near !== near) {
           known.near = near;
           onRange(network, near);
+        } else if (!known && !spotted.has(network.id)) {
+          spotted.add(network.id);
+          onSpot(network);
         }
       }
     }

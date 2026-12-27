@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1d1b33">
   <title>WaveDex</title>
+  <meta name="description" content="Marche, découvre les réseaux WiFi autour de toi et apprends à mieux les protéger.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="WaveDex">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="style.css">
@@ -70,6 +77,10 @@
     <p id="menu-text">Sans code d’accès, tous les réseaux sont fictifs. OpenStreetMap voit seulement la zone de carte affichée.</p>
     <button id="start-gps" class="choice">Jouer avec le GPS</button>
     <button id="start-sim" class="choice">Essayer en simulation</button>
+    <details id="install" hidden>
+      <summary>Installer sur l’écran d’accueil</summary>
+      <p>Touche le bouton Partager du navigateur, puis « Sur l’écran d’accueil ». Installe WaveDex avant d’entrer ton code ou de commencer ta collection : l’app installée repart de zéro.</p>
+    </details>
     <details id="access">
       <summary>Code d’accès personnel</summary>
       <form id="access-form">

@@ -58,11 +58,21 @@ export function createMap(element, start) {
   };
 
   const markers = new Map();
+  const shadows = new Map();
 
   return {
     onTileError,
 
+    // Silhouette sans nom ni note : le réseau existe, mais il faut s'approcher.
+    addShadow(network) {
+      shadows.set(network.id, L.marker(network.position, {
+        icon: iconFor('shadow'), interactive: false, keyboard: false, zIndexOffset: -10000, opacity: 0.45,
+      }).addTo(map));
+    },
+
     addNetwork(network, { grade, label, captured, onSelect }) {
+      shadows.get(network.id)?.remove();
+      shadows.delete(network.id);
       const marker = L.marker(network.position, { icon: iconFor(grade, captured), alt: label }).addTo(map);
       marker.on('click', onSelect);
       marker.on('keypress', ({ originalEvent }) => {
@@ -78,6 +88,8 @@ export function createMap(element, start) {
     clearNetworks() {
       for (const { marker } of markers.values()) marker.remove();
       markers.clear();
+      for (const shadow of shadows.values()) shadow.remove();
+      shadows.clear();
     },
 
     creditWigle(active) {

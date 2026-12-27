@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "WaveDex",
+  "short_name": "WaveDex",
+  "description": "Marche, découvre les réseaux WiFi autour de toi et apprends à mieux les protéger.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d1b33",
+  "theme_color": "#1d1b33",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

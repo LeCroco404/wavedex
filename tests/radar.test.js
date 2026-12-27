@@ -6,11 +6,12 @@ import { createRadar } from '../public/js/radar.js';
 const HERE = [43.45, 5.68];
 
 function setup(networks) {
-  const seen = { revealed: [], nearest: null };
+  const seen = { revealed: [], spotted: [], nearest: null };
   const radar = createRadar({
     loadCell: async () => networks,
     onReveal: (network) => seen.revealed.push(network.id),
     onRange() {},
+    onSpot: (network) => seen.spotted.push(network.id),
     onProblem() {},
     onNearest: (nearest) => { seen.nearest = nearest; },
   });
@@ -24,6 +25,8 @@ test('un réseau hors de portée est signalé sans être révélé', async () =>
   assert.ok(Math.abs(seen.nearest.meters - 120) < 1);
   await radar.moveTo(offset(HERE, 100, 0));
   assert.deepEqual(seen.revealed, ['loin']);
+  await radar.moveTo(HERE);
+  assert.deepEqual(seen.spotted, ['loin'], 'une seule silhouette, jamais après la révélation');
 });
 
 test('une zone vide ne signale rien', async () => {

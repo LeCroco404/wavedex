@@ -12,7 +12,7 @@ WaveDex ne scanne rien et n'attaque rien. L'application lit uniquement des donn�
 2. Diagnostic de sécurité sur données fictives : fait
 3. Pokédex local : fait
 4. Données WiGLE via une fonction serverless : fait
-5. Installation en PWA : à venir
+5. Installation en PWA et silhouettes des réseaux lointains : fait
 
 ## 3. Lancer en local
 
@@ -29,6 +29,10 @@ Les tests demandent Node.js 20 ou plus récent :
 ```
 npm test
 ```
+
+Sur iPhone, WaveDex s'installe depuis le menu Partager, puis « Sur l'écran d'accueil ». L'app s'ouvre alors même sans connexion, mais les cartes et les nouvelles zones en demandent une : la politique d'OpenStreetMap interdit de télécharger ses tuiles pour un usage hors ligne.
+
+Tout nouveau fichier de `public/` doit être ajouté à la liste de `sw.js` ; un test le vérifie.
 
 ## 4. Notes de sécurité
 

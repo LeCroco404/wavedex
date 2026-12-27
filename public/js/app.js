@@ -10,6 +10,7 @@ import { createPlayer } from './player.js';
 import { RANGE_METERS, createRadar } from './radar.js';
 import { GRADES, diagnose } from './security.js';
 import { cells, store } from './store.js';
+import { keepScreenOn, setupInstall } from './device.js';
 
 const DEMO_START = [48.8555, 2.3636]; // un carrefour à Paris, près d'un parc
 const TELEPORT_METERS = 250; // au-delà, on saute au lieu de glisser
@@ -120,6 +121,7 @@ const radarEvents = {
     map.setNear(network, near);
     refreshCard();
   },
+  onSpot: map.addShadow,
   // Rien à portée : on indique où aller, ou que la zone est vide.
   onNearest(nearest, position) {
     if (!nearest) hud.hint = hud.loaded ? 'Aucun réseau connu ici' : 'Recherche…';
@@ -170,6 +172,7 @@ function showPlaying(simulated) {
 
 function stop() {
   closeCard();
+  keepScreenOn(false);
   source?.stop();
   radar?.stop();
   source = null;
@@ -187,6 +190,7 @@ function startGps() {
   setStatus('Recherche GPS…');
   showPlaying(false);
   startRadar(getCode());
+  keepScreenOn(true); // le GPS s'arrête quand l'écran s'éteint
   source = createGps();
   source.start({
     onPosition(position, accuracy) {
@@ -283,6 +287,7 @@ map.onTileError(() => {
   if (!navigator.onLine) setStatus('Hors ligne : carte figée');
 });
 
+setupInstall($('install'));
 requestAnimationFrame(loop);
 
 collection.load().then(() => {

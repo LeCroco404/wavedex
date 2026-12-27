@@ -1,7 +1,7 @@
 // Petites box WiFi en pixel art. La couleur ET le symbole donnent la note,
 // pour rester lisible sans distinguer les couleurs.
-const COLORS = { red: '#e5484d', orange: '#f0882e', green: '#2fa84f', gray: '#8f8ca6' };
-const SHADES = { red: '#b02f3a', orange: '#bd6019', green: '#1f7d3b', gray: '#6b6885' };
+const COLORS = { red: '#e5484d', orange: '#f0882e', green: '#2fa84f', gray: '#8f8ca6', shadow: '#1d1b33' };
+const SHADES = { red: '#b02f3a', orange: '#bd6019', green: '#1f7d3b', gray: '#6b6885', shadow: '#1d1b33' };
 
 const BOX = [
   '..kk........kk..',
@@ -27,6 +27,7 @@ const SYMBOLS = {
   green: ['.....w', '....ww', 'w..ww.', 'wwww..', '.ww...'],
   gray: ['.www..', '...ww.', '..ww..', '......', '..ww..'],
 };
+SYMBOLS.shadow = SYMBOLS.gray; // réseau repéré, pas encore révélé
 
 // Étoile ajoutée au-dessus d'un réseau capturé
 const STAR = ['..a..', '..a..', 'aaaaa', '.aaa.', '.a.a.'];
