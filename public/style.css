@@ -23,7 +23,7 @@
   --left: max(var(--gap), env(safe-area-inset-left));
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-color: var(--cream) var(--ink); }
 [hidden] { display: none !important; }
 
 html, body {
@@ -218,7 +218,7 @@ button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
 .entry-text { flex: 1; min-width: 0; }
 .entry-text span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-name { font-size: 24px; line-height: 1; }
-.entry-facts { color: #c5c2d6; }
+.entry-text .entry-facts { color: #c5c2d6; white-space: normal; }
 .entry-number { color: var(--amber); }
 #dex .entry:focus-visible { outline-offset: -3px; }
 #dex-clear {

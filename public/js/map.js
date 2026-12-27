@@ -66,7 +66,7 @@ export function createMap(element, start) {
     // Silhouette sans nom ni note : le réseau existe, mais il faut s'approcher.
     addShadow(network) {
       shadows.set(network.id, L.marker(network.position, {
-        icon: iconFor('shadow'), interactive: false, keyboard: false, zIndexOffset: -10000, opacity: 0.45,
+        icon: iconFor('shadow'), alt: '', interactive: false, keyboard: false, zIndexOffset: -10000, opacity: 0.45,
       }).addTo(map));
     },
 
