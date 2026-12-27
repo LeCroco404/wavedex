@@ -55,7 +55,7 @@ const DIAGNOSES = {
   },
   unknown: {
     grade: 'gray',
-    protocol: 'Inconnu',
+    protocol: 'Protection inconnue',
     why: 'Le relevé ne précise pas la protection de ce réseau. On ne peut donc pas lui donner de note.',
     fix: ['Si c’est le tien, vérifie dans les réglages de la box qu’il utilise WPA2 ou WPA3.'],
   },

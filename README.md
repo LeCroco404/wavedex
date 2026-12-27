@@ -10,7 +10,7 @@ WaveDex ne scanne rien et n'attaque rien. L'application lira uniquement des donn
 
 1. Carte rétro et déplacement (GPS ou simulation) : fait
 2. Diagnostic de sécurité sur données fictives : fait
-3. Pokédex local : à venir
+3. Pokédex local : fait
 4. Données WiGLE via une fonction serverless : à venir
 5. Installation en PWA : à venir
 
@@ -39,11 +39,13 @@ npm test
 | Vert | WPA3 |
 | Gris | Protection inconnue |
 
-La note vient du seul type de chiffrement : la solidité du mot de passe et l'état du WPS ne sont pas visibles. Pour l'instant, tous les réseaux affichés sont fictifs.
+La note vient du seul type de chiffrement : la solidité du mot de passe et l'état du WPS ne sont pas visibles. Pour l'instant, tous les réseaux et fabricants affichés sont fictifs, même si certains noms imitent ceux des box courantes.
 
 ## 5. Vie privée
 
 La position n'est ni enregistrée ni envoyée par l'application. Le chargement de la carte indique toutefois à OpenStreetMap la zone affichée, comme sur tout site utilisant ses tuiles.
+
+La collection est stockée uniquement dans le navigateur (IndexedDB). Elle garde le nom, l'adresse, le chiffrement et le fabricant de chaque réseau capturé, mais jamais l'endroit de la capture.
 
 ## 6. Crédits
 

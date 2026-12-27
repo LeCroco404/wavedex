@@ -74,6 +74,7 @@ export function createSimulator(start, dpad) {
       const { signal } = listeners;
       window.addEventListener('keydown', (event) => {
         const direction = KEYS[event.code];
+        if (event.target.closest?.('#dex')) return; // les flèches y font défiler la liste
         if (!direction || event.metaKey || event.ctrlKey || event.altKey) return;
         event.preventDefault();
         pressed.add(direction);

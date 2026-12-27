@@ -1,10 +1,13 @@
 // Démarrage et boucle de jeu.
-import { closeCard, displayName, openCard } from './card.js';
+import { closeCard, displayName, openCard, refreshCard } from './card.js';
+import { createCollection } from './collection.js';
+import { createDex } from './dex.js';
 import { createMap } from './map.js';
 import { createGps, createSimulator, distance } from './geo.js';
 import { createPlayer } from './player.js';
 import { createRadar } from './radar.js';
 import { GRADES, diagnose } from './security.js';
+import { store } from './store.js';
 
 const DEMO_START = [48.8462, 2.3372]; // un jardin public à Paris
 const TELEPORT_METERS = 250; // au-delà, on saute au lieu de glisser
@@ -15,15 +18,92 @@ const $ = (id) => document.getElementById(id);
 
 const map = createMap($('map'), DEMO_START);
 const player = createPlayer($('sprite'));
+const collection = createCollection(store);
+const unsaved = new Set(); // captures que le navigateur a refusé d'enregistrer
+const DAY = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' });
+
+const dex = createDex(collection, {
+  onSelect: (capture) => openCard(capture, releaseAction),
+  async onClear() {
+    const ids = collection.list().map(({ id }) => id);
+    try {
+      await collection.clear();
+      ids.forEach((id) => map.setCaptured(id, false));
+    } catch {
+      setStatus('Effacement impossible');
+    }
+    dex.refresh();
+  },
+});
+
+// Action proposée par la fiche quand on l'ouvre depuis la carte
+function captureAction(network) {
+  const capture = collection.get(network.id);
+  if (capture) {
+    return {
+      label: 'Dans ta collection',
+      note: unsaved.has(capture.id)
+        ? 'Non sauvegardé : ce réseau disparaîtra à la fermeture. Es-tu en navigation privée ?'
+        : `Capturé le ${DAY.format(new Date(capture.capturedAt))}`,
+    };
+  }
+  if (!radar.isNear(network.id)) return { label: 'Capturer', note: 'Trop loin : rapproche-toi à moins de 40 m.' };
+  return {
+    label: 'Capturer',
+    async run() {
+      const saving = collection.capture(network);
+      map.setCaptured(network.id, true);
+      dex.refresh();
+      refreshCard();
+      try {
+        await saving;
+        // Demande au navigateur de ne pas effacer la collection tout seul.
+        navigator.storage?.persist?.().catch(() => {});
+      } catch {
+        unsaved.add(network.id);
+        refreshCard();
+      }
+    },
+  };
+}
+
+// Action proposée quand on l'ouvre depuis la collection
+function releaseAction(capture) {
+  return {
+    label: 'Relâcher',
+    quiet: true,
+    note: `Capturé le ${DAY.format(new Date(capture.capturedAt))}`,
+    async run() {
+      try {
+        await collection.release(capture.id);
+        map.setCaptured(capture.id, false);
+      } catch {
+        return setStatus('Suppression impossible');
+      }
+      closeCard();
+      dex.refresh();
+      $('dex-close').focus();
+    },
+  };
+}
+
 const radar = createRadar({
   onReveal(network, total) {
     const { grade } = diagnose(network);
     const label = `${displayName(network)} : ${GRADES[grade].label}`;
-    map.addNetwork(network, grade, label, () => openCard(network));
+    map.addNetwork(network, {
+      grade,
+      label,
+      captured: collection.has(network.id),
+      onSelect: () => openCard(network, captureAction),
+    });
     $('count').textContent = `${total} réseau${total > 1 ? 'x fictifs' : ' fictif'}`;
     $('count').hidden = false;
   },
-  onRange: map.setNear,
+  onRange(network, near) {
+    map.setNear(network, near);
+    refreshCard();
+  },
 });
 
 let source = null;
@@ -124,8 +204,19 @@ $('style-toggle').addEventListener('click', (event) => {
   event.currentTarget.textContent = plain ? 'Rétro' : 'Plan';
   event.currentTarget.setAttribute('aria-pressed', String(plain));
 });
+window.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || closeCard()) return;
+  if (dex.isOpen) dex.close();
+});
 map.onTileError(() => {
   if (!navigator.onLine) setStatus('Hors ligne : carte figée');
 });
 
 requestAnimationFrame(loop);
+
+collection.load().then(() => {
+  // Des réseaux ont pu être révélés avant la fin de la lecture.
+  collection.list().forEach(({ id }) => map.setCaptured(id, true));
+  dex.refresh();
+  refreshCard();
+}).catch(() => setStatus('Collection illisible'));

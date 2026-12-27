@@ -29,6 +29,7 @@
     <button id="zoom-in" class="box" aria-label="Zoomer">+</button>
     <button id="zoom-out" class="box" aria-label="Dézoomer">−</button>
     <button id="style-toggle" class="box" aria-pressed="false">Plan</button>
+    <button id="dex-open" class="box">Dex <span id="dex-count">0</span></button>
   </nav>
 
   <div id="dpad" aria-label="Croix directionnelle" hidden>
@@ -39,15 +40,27 @@
   </div>
 
   <section id="card" class="box" role="dialog" aria-labelledby="card-name" hidden>
-    <button id="card-close" aria-label="Fermer la fiche">×</button>
+    <button id="card-close" class="close" aria-label="Fermer la fiche">×</button>
     <p id="card-grade"></p>
     <h2 id="card-name"></h2>
     <p id="card-facts"></p>
+    <p id="card-vendor"></p>
+    <button id="card-action" class="choice"></button>
+    <p id="card-note" role="status"></p>
     <h3>Pourquoi</h3>
     <p id="card-why"></p>
     <h3>Comment le protéger</h3>
     <ul id="card-fix"></ul>
     <p id="card-default" hidden>Son nom semble être celui d’usine. Il révèle l’opérateur ou la marque de la box : mieux vaut le remplacer par un nom neutre.</p>
+  </section>
+
+  <section id="dex" class="box" role="dialog" aria-modal="true" aria-labelledby="dex-title" hidden>
+    <button id="dex-close" class="close" aria-label="Fermer la collection">×</button>
+    <h2 id="dex-title">Ma collection</h2>
+    <p id="dex-total"></p>
+    <div id="dex-filters" role="group" aria-label="Filtrer par note"></div>
+    <ul id="dex-list"></ul>
+    <button id="dex-clear">Vider la collection</button>
   </section>
 
   <main id="menu" class="box">

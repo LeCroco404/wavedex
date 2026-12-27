@@ -27,6 +27,8 @@ export function createRadar({ onReveal, onRange }) {
   }
 
   return {
+    isNear: (id) => revealed.get(id)?.near ?? false,
+
     async moveTo(next) {
       position = next;
       const missing = cellsAround(next, RANGE_METERS).filter((id) => !cells.has(id));

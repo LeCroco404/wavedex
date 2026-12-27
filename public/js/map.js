@@ -1,5 +1,5 @@
 // Carte Leaflet, toujours centrée sur le joueur.
-import { iconFor } from './icons.js';
+import { iconFor, iconUrl } from './icons.js';
 import { RetroLayer } from './retro-layer.js';
 
 const { L } = window;
@@ -62,17 +62,25 @@ export function createMap(element, start) {
   return {
     onTileError,
 
-    addNetwork(network, grade, label, onSelect) {
-      const marker = L.marker(network.position, { icon: iconFor(grade), alt: label }).addTo(map);
+    addNetwork(network, { grade, label, captured, onSelect }) {
+      const marker = L.marker(network.position, { icon: iconFor(grade, captured), alt: label }).addTo(map);
       marker.on('click', onSelect);
       marker.on('keypress', ({ originalEvent }) => {
         if (originalEvent.key === 'Enter') onSelect();
       });
-      markers.set(network.id, marker);
+      markers.set(network.id, { marker, grade });
     },
 
     setNear(network, near) {
-      markers.get(network.id)?.getElement()?.classList.toggle('far', !near);
+      markers.get(network.id)?.marker.getElement()?.classList.toggle('far', !near);
+    },
+
+    setCaptured(id, captured) {
+      const entry = markers.get(id);
+      if (!entry) return;
+      // On change l'image sans recréer l'élément, pour garder le focus clavier.
+      entry.marker.options.icon = iconFor(entry.grade, captured);
+      entry.marker.getElement().src = iconUrl(entry.grade, captured);
     },
 
     jumpTo(position) {

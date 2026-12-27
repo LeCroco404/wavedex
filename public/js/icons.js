@@ -28,15 +28,18 @@ const SYMBOLS = {
   gray: ['.www..', '...ww.', '..ww..', '......', '..ww..'],
 };
 
+// Étoile ajoutée au-dessus d'un réseau capturé
+const STAR = ['..a..', '..a..', 'aaaaa', '.aaa.', '.a.a.'];
+
 const SIZE = 24; // marge transparente : zone tactile de 48 px
 const LEFT = 4;
 const TOP = 5;
 
-function draw(grade) {
+function draw(grade, captured) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = SIZE;
   const ctx = canvas.getContext('2d');
-  const palette = { k: '#1d1b33', K: '#1d1b33', w: '#fff8e6', c: COLORS[grade], d: SHADES[grade] };
+  const palette = { k: '#1d1b33', K: '#1d1b33', w: '#fff8e6', a: '#ffc94d', c: COLORS[grade], d: SHADES[grade] };
   const stamp = (rows, left, top) => rows.forEach((row, y) => [...row].forEach((letter, x) => {
     if (letter === '.') return;
     ctx.fillStyle = palette[letter];
@@ -44,16 +47,26 @@ function draw(grade) {
   }));
   stamp(BOX, LEFT, TOP);
   stamp(SYMBOLS[grade], LEFT + 5, TOP + 6);
+  if (captured) {
+    // Même étoile décalée dans les quatre sens : cela fait son contour.
+    const outline = STAR.map((row) => row.replaceAll('a', 'k'));
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) stamp(outline, 10 + dx, 2 + dy);
+    stamp(STAR, 10, 2);
+  }
   return canvas.toDataURL();
 }
 
-const cache = {};
-export function iconFor(grade) {
-  cache[grade] ??= window.L.icon({
-    iconUrl: draw(grade),
+const urls = {};
+export function iconUrl(grade, captured = false) {
+  return (urls[`${grade}:${captured}`] ??= draw(grade, captured));
+}
+
+const icons = {};
+export function iconFor(grade, captured = false) {
+  return (icons[`${grade}:${captured}`] ??= window.L.icon({
+    iconUrl: iconUrl(grade, captured),
     iconSize: [SIZE * 2, SIZE * 2],
     iconAnchor: [SIZE, (TOP + BOX.length) * 2],
     className: 'network',
-  });
-  return cache[grade];
+  }));
 }

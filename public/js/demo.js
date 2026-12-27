@@ -1,5 +1,6 @@
 // Réseaux entièrement fictifs. Une même case donne toujours les mêmes réseaux.
 import { cellBounds } from './cells.js';
+import { DEMO_PREFIXES } from './oui.js';
 
 const PER_CELL = 90;
 
@@ -8,7 +9,7 @@ const CUSTOM_NAMES = [
   'Tour de Guet', 'Potion Magique', 'Taverne du Ping', 'Le Routeur Fou', 'Paquet Perdu',
   'Base Lunaire', 'Atelier 8 bits', 'Sous-marin Vert', 'La Grotte', 'Cartouche 16',
 ];
-const DEFAULT_PREFIXES = ['Livebox-', 'Freebox-', 'Bbox-', 'SFR_', 'TP-Link_', 'NETGEAR'];
+const DEFAULT_PREFIXES = ['Livebox-', 'Freebox-', 'Bbox-', 'SFR_'];
 
 // Parts de chaque chiffrement, en pourcentage cumulé
 const MIX = [[5, 'none'], [13, 'wep'], [21, 'wpa'], [74, 'wpa2'], [92, 'wpa3'], [100, 'unknown']];
@@ -35,14 +36,13 @@ export function demoNetworks(cellId) {
     const kind = random();
     let ssid = pick(CUSTOM_NAMES);
     if (kind < 0.45) {
-      const prefix = pick(DEFAULT_PREFIXES);
-      ssid = prefix + (prefix === 'NETGEAR' ? Math.floor(random() * 90 + 10) : hex(4));
+      ssid = pick(DEFAULT_PREFIXES) + hex(4);
     } else if (kind > 0.95) ssid = ''; // nom masqué
     const roll = random() * 100;
     const month = String(Math.floor(random() * 12) + 1).padStart(2, '0');
     return {
-      // Préfixe 02 : adresse « locale », jamais attribuée à un vrai fabricant
-      id: ['02', hex(2), hex(2), hex(2), hex(2), hex(2)].join(':'),
+      id: (pick(DEMO_PREFIXES) + hex(6)).match(/../g).join(':'),
+      demo: true,
       ssid,
       encryption: MIX.find(([limit]) => roll < limit)[1],
       position: [south + random() * (north - south), west + random() * (east - west)],
